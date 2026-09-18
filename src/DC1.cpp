@@ -1026,7 +1026,9 @@ void DC1::httpHtml(ESP8266WebServer *server)
              "</td></tr>"));
 
     server->sendContent_P(
-        PSTR("<tr><td>开关模式</td><td>"
+        PSTR("<tr><td>开关模式"
+             "<span style='display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:#7c5cbf;color:#fff;font-size:11px;cursor:help;vertical-align:middle;margin-left:4px' title='自锁：各开关独立工作，互不影响。&#10;互锁：同一时刻只能打开一个开关，打开某个时其它会自动关闭。'>?</span>"
+             "</td><td>"
              "<label class='bui-radios-label'><input type='radio' name='power_mode' value='0'/><i class='bui-radios'></i> 自锁</label>&nbsp;&nbsp;&nbsp;&nbsp;"
              "<label class='bui-radios-label'><input type='radio' name='power_mode' value='1'/><i class='bui-radios'></i> 互锁</label>"
              "</td></tr>"));
@@ -1047,7 +1049,9 @@ void DC1::httpHtml(ESP8266WebServer *server)
              "</td></tr>"));
 
     server->sendContent_P(
-        PSTR("<tr><td>分开关联动</td><td>"
+        PSTR("<tr><td>分开关联动"
+             "<span style='display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:#7c5cbf;color:#fff;font-size:11px;cursor:help;vertical-align:middle;margin-left:4px' title='总开关=开关1，子开关=开关2/3/4。&#10;不联动：4个开关完全独立，总开关关着也能开子开关。&#10;总关禁开：总开关关着时，子开关无法打开。&#10;分开总开：打开子开关时，若总开关是关的会自动先打开总开关。'>?</span>"
+             "</td><td>"
              "<label class='bui-radios-label'><input type='radio' name='sub_kinkage' value='0'/><i class='bui-radios'></i> 不联动</label>&nbsp;&nbsp;&nbsp;&nbsp;"
              "<label class='bui-radios-label'><input type='radio' name='sub_kinkage' value='1'/><i class='bui-radios'></i> 总关禁开</label>&nbsp;&nbsp;&nbsp;&nbsp;"
              "<label class='bui-radios-label'><input type='radio' name='sub_kinkage' value='2'/><i class='bui-radios'></i> 分开总开</label>"
