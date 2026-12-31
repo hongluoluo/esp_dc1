@@ -765,13 +765,26 @@ void DC1::mqttDiscovery(bool isEnable)
     }
 
     String tims[] = {F("voltage"), F("current"), F("power"), F("apparent_power"), F("reactive_power"), F("factor"), F("total"), F("yesterday"), F("today"), F("starttime")};
-    String tims2[] = {F("V"), F("A"), F("W"), F("VA"), F("VAr"), F(""), F("kWh"), F("kWh"), F("kWh"), F("")};
+    String tims2[] = {F("V"), F("A"), F("W"), F("VA"), F("var"), F(""), F("kWh"), F("kWh"), F("kWh"), F("")};
+    // HA device_class / state_class：缺少这两项 HA 无法把传感器用于能源与长期统计
+    String tims3[] = {F("voltage"), F("current"), F("power"), F("apparent_power"), F("reactive_power"), F(""), F("energy"), F("energy"), F("energy"), F("")};
+    String tims4[] = {F("measurement"), F("measurement"), F("measurement"), F("measurement"), F("measurement"), F("measurement"), F("total_increasing"), F("measurement"), F("total_increasing"), F("")};
     String energy = Mqtt::getTeleTopic(F("energy"));
     for (size_t i = 0; i < 10; i++)
     {
         sprintf(topic, PSTR("%s/sensor/%s_%s/config"), globalConfig.mqtt.discovery_prefix, UID, tims[i].c_str());
         if (isEnable)
         {
+            char cls[80] = {0};
+            char *cp = cls;
+            if (tims3[i].length() > 0)
+            {
+                cp += sprintf(cp, "\"dev_cla\":\"%s\",", tims3[i].c_str());
+            }
+            if (tims4[i].length() > 0)
+            {
+                cp += sprintf(cp, "\"stat_cla\":\"%s\",", tims4[i].c_str());
+            }
             if (tims2[i].length() == 0)
             {
                 sprintf(message,
@@ -779,11 +792,13 @@ void DC1::mqttDiscovery(bool isEnable)
                              "\"stat_t\":\"%s\","
                              "\"uniq_id\":\"%s_%s\","
                              "\"val_tpl\":\"{{value_json.%s}}\","
+                             "%s"
                              "\"device\":{\"identifiers\":[\"%s\"],\"name\":\"%s\",\"manufacturer\":\"Phicomm\",\"model\":\"DC1\",\"sw_version\":\"%s\"}}"),
                         UID, tims[i].c_str(),
                         energy.c_str(),
                         UID, tims[i].c_str(),
                         tims[i].c_str(),
+                        cls,
                         UID,
                         module->getModuleCNName().c_str(),
                         module->getModuleVersion().c_str());
@@ -796,11 +811,13 @@ void DC1::mqttDiscovery(bool isEnable)
                              "\"uniq_id\":\"%s_%s\","
                              "\"val_tpl\":\"{{value_json.%s}}\","
                              "\"unit_of_meas\":\"%s\","
+                             "%s"
                              "\"device\":{\"identifiers\":[\"%s\"],\"name\":\"%s\",\"manufacturer\":\"Phicomm\",\"model\":\"DC1\",\"sw_version\":\"%s\"}}"),
                         UID, tims[i].c_str(),
                         energy.c_str(),
                         UID, tims[i].c_str(),
                         tims[i].c_str(), tims2[i].c_str(),
+                        cls,
                         UID,
                         module->getModuleCNName().c_str(),
                         module->getModuleVersion().c_str());
@@ -1290,10 +1307,22 @@ void DC1::httpHa(ESP8266WebServer *server)
     }
 
     String tims[] = {F("voltage"), F("current"), F("power"), F("apparent_power"), F("reactive_power"), F("factor"), F("total"), F("yesterday"), F("today"), F("starttime")};
-    String tims2[] = {F("V"), F("A"), F("W"), F("VA"), F("VAr"), F(""), F("kWh"), F("kWh"), F("kWh"), F("")};
+    String tims2[] = {F("V"), F("A"), F("W"), F("VA"), F("var"), F(""), F("kWh"), F("kWh"), F("kWh"), F("")};
+    String tims3[] = {F("voltage"), F("current"), F("power"), F("apparent_power"), F("reactive_power"), F(""), F("energy"), F("energy"), F("energy"), F("")};
+    String tims4[] = {F("measurement"), F("measurement"), F("measurement"), F("measurement"), F("measurement"), F("measurement"), F("total_increasing"), F("measurement"), F("total_increasing"), F("")};
     server->sendContent_P(PSTR("sensor:\r\n"));
     for (size_t i = 0; i < 10; i++)
     {
+        char cls[150] = {0};
+        char *cp = cls;
+        if (tims3[i].length() > 0)
+        {
+            cp += sprintf(cp, "    device_class: \"%s\"\r\n", tims3[i].c_str());
+        }
+        if (tims4[i].length() > 0)
+        {
+            cp += sprintf(cp, "    state_class: \"%s\"\r\n", tims4[i].c_str());
+        }
         if (tims2[i].length() == 0)
         {
             snprintf_P(tmpData, sizeof(tmpData),
@@ -1301,10 +1330,11 @@ void DC1::httpHa(ESP8266WebServer *server)
                             "    name: \"%s_%s\"\r\n"
                             "    unique_id: \"%s_%s\"\r\n"
                             "    state_topic: \"%s\"\r\n"
-                            "    value_template: \"{{value_json.%s}}\"\r\n\r\n"),
+                            "    value_template: \"{{value_json.%s}}\"\r\n"
+                            "%s\r\n"),
                        UID, tims[i].c_str(),
                        UID, tims[i].c_str(),
-                       energyTeleTopic, tims[i].c_str());
+                       energyTeleTopic, tims[i].c_str(), cls);
         }
         else
         {
@@ -1314,10 +1344,11 @@ void DC1::httpHa(ESP8266WebServer *server)
                             "    unique_id: \"%s_%s\"\r\n"
                             "    state_topic: \"%s\"\r\n"
                             "    value_template: \"{{value_json.%s}}\"\r\n"
-                            "    unit_of_measurement: \"%s\"\r\n\r\n"),
+                            "    unit_of_measurement: \"%s\"\r\n"
+                            "%s\r\n"),
                        UID, tims[i].c_str(),
                        UID, tims[i].c_str(),
-                       energyTeleTopic, tims[i].c_str(), tims2[i].c_str());
+                       energyTeleTopic, tims[i].c_str(), tims2[i].c_str(), cls);
         }
         server->sendContent_P(tmpData);
     }
