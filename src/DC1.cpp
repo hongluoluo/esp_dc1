@@ -723,7 +723,7 @@ void DC1::mqttConnected()
 
 void DC1::mqttDiscovery(bool isEnable)
 {
-    char topic[50];
+    char topic[96];   // 需容纳 homeassistant/sensor/<UID>_apparent_power/config(UID最长20时约63字符)
     char message[500];
 
     String availability = Mqtt::getTeleTopic(F("availability"));
